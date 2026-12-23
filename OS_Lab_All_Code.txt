@@ -1,0 +1,191 @@
+OS LAB EXAM — COMPLETE CODE PACK
+
+This is ONE revision file containing separate standalone C programs.
+Each program has its own main(). Save each section into its own .c file.
+Normal compile: gcc file.c -o program && ./program
+Threads/mutex/semaphore: gcc file.c -o program -pthread && ./program
+
+1) PROCESS CREATION — process.c
+
+#include <stdio.h> #include <unistd.h> #include <sys/wait.h> #include
+<stdlib.h> int main(void) { pid_t pid = fork(); if (pid < 0) {
+perror(“fork”); return 1; } else if (pid == 0) { printf(“Child PID=%d,
+Parent PID=%d”, getpid(), getppid()); exit(0); } else { printf(“Parent
+PID=%d, Child PID=%d”, getpid(), pid); wait(NULL); printf(“Child
+completed”); } return 0; }
+
+2) FCFS — fcfs.c (assumes all arrival times are zero)
+
+#include <stdio.h> int main(void) { int n, bt[20], wt[20], tat[20];
+float aw=0, at=0; printf(“Number of processes:”); scanf(“%d”,&n); if(n<1
+|| n>20) return 1; for(int i=0;i<n;i++){ printf(“BT P%d:”,i+1);
+scanf(“%d”,&bt[i]); } wt[0]=0; for(int i=1;i<n;i++)
+wt[i]=wt[i-1]+bt[i-1]; printf(“Process BT WT TAT”); for(int
+i=0;i<n;i++){ tat[i]=wt[i]+bt[i]; aw+=wt[i]; at+=tat[i]; printf(“P%d %d
+%d %d”,i+1,bt[i],wt[i],tat[i]); } printf(“Average WT=%.2f Average
+TAT=%.2f”,aw/n,at/n); return 0; }
+
+3) SJF NON-PREEMPTIVE — sjf.c (all arrival times zero)
+
+#include <stdio.h> int main(void) { int n,bt[20],p[20],wt[20],tat[20];
+float aw=0,at=0; printf(“Number of processes:”); scanf(“%d”,&n); if(n<1
+|| n>20) return 1; for(int i=0;i<n;i++){ printf(“BT P%d:”,i+1);
+scanf(“%d”,&bt[i]); p[i]=i+1; } for(int i=0;i<n-1;i++) for(int
+j=i+1;j<n;j++) if(bt[j]<bt[i]){ int t=bt[i];bt[i]=bt[j];bt[j]=t;
+t=p[i];p[i]=p[j];p[j]=t; } wt[0]=0; for(int i=1;i<n;i++)
+wt[i]=wt[i-1]+bt[i-1]; printf(“Process BT WT TAT”); for(int
+i=0;i<n;i++){ tat[i]=wt[i]+bt[i];aw+=wt[i];at+=tat[i]; printf(“P%d %d %d
+%d”,p[i],bt[i],wt[i],tat[i]); } printf(“Average WT=%.2f Average
+TAT=%.2f”,aw/n,at/n); return 0; }
+
+4) PRIORITY NON-PREEMPTIVE — priority.c (smaller number = higher priority)
+
+#include <stdio.h> int main(void) { int
+n,bt[20],pr[20],p[20],wt[20],tat[20]; float aw=0,at=0; printf(“Number of
+processes:”); scanf(“%d”,&n); if(n<1 || n>20) return 1; for(int
+i=0;i<n;i++){ printf(“BT and priority P%d:”,i+1);
+scanf(“%d%d”,&bt[i],&pr[i]); p[i]=i+1; } for(int i=0;i<n-1;i++) for(int
+j=i+1;j<n;j++) if(pr[j]<pr[i]){ int t=pr[i];pr[i]=pr[j];pr[j]=t;
+t=bt[i];bt[i]=bt[j];bt[j]=t; t=p[i];p[i]=p[j];p[j]=t; } wt[0]=0; for(int
+i=1;i<n;i++) wt[i]=wt[i-1]+bt[i-1]; printf(“Process BT Priority WT
+TAT”); for(int i=0;i<n;i++){ tat[i]=wt[i]+bt[i];aw+=wt[i];at+=tat[i];
+printf(“P%d %d %d %d %d”,p[i],bt[i],pr[i],wt[i],tat[i]); }
+printf(“Average WT=%.2f Average TAT=%.2f”,aw/n,at/n); return 0; }
+
+5) FIRST FIT / BEST FIT / WORST FIT — memory_fit.c
+
+#include <stdio.h> int main(void) { int nb,np,b[20],p[20],choice;
+printf(“Number of blocks (max 20):”);scanf(“%d”,&nb);
+if(nb<1||nb>20)return 1; printf(“Block sizes:”);for(int
+i=0;i<nb;i++)scanf(“%d”,&b[i]); printf(“Number of processes (max
+20):”);scanf(“%d”,&np); if(np<1||np>20)return 1; printf(“Process
+sizes:”);for(int i=0;i<np;i++)scanf(“%d”,&p[i]); printf(“1 First Fit, 2
+Best Fit, 3 Worst Fit:”);scanf(“%d”,&choice);
+if(choice<1||choice>3)return 1; for(int i=0;i<np;i++){ int selected=-1;
+for(int j=0;j<nb;j++) if(b[j]>=p[i]){ if(choice==1){selected=j;break;}
+if(selected==-1||(choice==2&&b[j]<b[selected])||
+(choice==3&&b[j]>b[selected])) selected=j; } if(selected==-1)printf(“P%d
+not allocated”,i+1); else {printf(“P%d allocated to
+B%d”,i+1,selected+1);b[selected]-=p[i];} } return 0; }
+
+6) PAGING ADDRESS TRANSLATION — paging.c
+
+#include <stdio.h> int main(void) { int
+size,n,table[100],la,page,offset,frame; printf(“Page
+size:”);scanf(“%d”,&size);if(size<=0)return 1; printf(“Number of
+pages:”);scanf(“%d”,&n);if(n<1||n>100)return 1; for(int
+i=0;i<n;i++){printf(“Frame for page %d:”,i);scanf(“%d”,&table[i]);}
+printf(“Logical address:”);scanf(“%d”,&la);if(la<0)return 1;
+page=la/size;offset=la%size; if(page>=n){printf(“Invalid logical
+address”);return 1;} frame=table[page]; printf(“Page=%d Offset=%d
+Frame=%d Physical address=%d”, page,offset,frame,frame*size+offset);
+return 0; }
+
+7) FIFO PAGE REPLACEMENT — fifo.c
+
+#include <stdio.h> int main(void) { int
+pages[100],frames[20],n,f,faults=0,ptr=0; printf(“Number of
+references:”);scanf(“%d”,&n);if(n<1||n>100)return 1; printf(“Reference
+string:”);for(int i=0;i<n;i++)scanf(“%d”,&pages[i]); printf(“Number of
+frames:”);scanf(“%d”,&f);if(f<1||f>20)return 1; for(int
+i=0;i<f;i++)frames[i]=-1; for(int i=0;i<n;i++){ int hit=0; for(int
+j=0;j<f;j++)if(frames[j]==pages[i]){hit=1;break;}
+if(!hit){frames[ptr]=pages[i];ptr=(ptr+1)%f;faults++;}
+printf(“%d:”,pages[i]); for(int
+j=0;j<f;j++)if(frames[j]==-1)printf(“-”);else printf(“%d”,frames[j]);
+printf(“%s”,hit?“Hit”:“Fault”); } printf(“Page faults=%d, Page
+hits=%d”,faults,n-faults); return 0; }
+
+8) PTHREAD CREATE AND JOIN — thread.c
+
+#include <stdio.h> #include <pthread.h> void work(void
+arg){printf(“Hello from thread!”);return NULL;} int main(void){
+pthread_t t; if(pthread_create(&t,NULL,work,NULL)!=0)return 1;
+pthread_join(t,NULL); printf(“Main completed”); return 0; }
+
+9) MUTEX SHARED COUNTER — mutex.c
+
+#include <stdio.h> #include <pthread.h> int counter=0; pthread_mutex_t
+lock; void increment(void arg){ for(int i=0;i<100000;i++){
+pthread_mutex_lock(&lock); counter++; pthread_mutex_unlock(&lock); }
+return NULL; } int main(void){ pthread_t t1,t2;
+pthread_mutex_init(&lock,NULL); pthread_create(&t1,NULL,increment,NULL);
+pthread_create(&t2,NULL,increment,NULL); pthread_join(t1,NULL);
+pthread_join(t2,NULL); printf(“Counter=%d”,counter);
+pthread_mutex_destroy(&lock); return 0; }
+
+10) SEMAPHORE SHARED COUNTER — semaphore.c
+
+#include <stdio.h> #include <pthread.h> #include <semaphore.h> int
+counter=0; sem_t sem; void increment(void arg){ for(int
+i=0;i<100000;i++){sem_wait(&sem);counter++;sem_post(&sem);} return NULL;
+} int main(void){ pthread_t t1,t2; if(sem_init(&sem,0,1)!=0)return 1;
+pthread_create(&t1,NULL,increment,NULL);
+pthread_create(&t2,NULL,increment,NULL);
+pthread_join(t1,NULL);pthread_join(t2,NULL);
+printf(“Counter=%d”,counter); sem_destroy(&sem); return 0; }
+
+11) FILE SYSTEM CALLS — file_syscall.c
+
+#include <stdio.h> #include <fcntl.h> #include <unistd.h> int
+main(void){ char buffer[100]; int
+fd=open(“test.txt”,O_CREAT|O_RDWR|O_TRUNC,0644);
+if(fd<0){perror(“open”);return 1;} if(write(fd,“Operating
+Systems”,17)<0){perror(“write”);close(fd);return 1;}
+if(lseek(fd,0,SEEK_SET)<0){perror(“lseek”);close(fd);return 1;} ssize_t
+n=read(fd,buffer,sizeof(buffer)-1);
+if(n<0){perror(“read”);close(fd);return 1;}
+buffer[n]=‘\0’;printf(“%s”,buffer); close(fd);return 0; }
+
+12) LINUX COMMANDS — QUICK REFERENCE
+
+pwd current directory ls / ls -la list files cd folder / cd .. change
+directory mkdir test create directory touch file.txt create file cp a b
+copy file cp -r dir1 dir2 copy directory mv old new move/rename rm
+file.txt delete file rm -r folder delete directory cat file.txt display
+file less file.txt view file page by page head -n 5 file first five
+lines tail -n 5 file last five lines nano file.txt edit file grep “word”
+file search text grep -i “word” file case-insensitive search wc -l file
+count lines sort file sort lines uniq file remove adjacent duplicates
+echo “Hi” > f overwrite file echo “Hi” >> f append to file cat < file
+input redirection ps aux processes ps -ef process details top live
+process monitor kill PID terminate process whoami / id current user /
+identity uname -a system/kernel info lscpu / nproc CPU information /
+core count free -h RAM usage df -h filesystem disk space du -sh folder
+directory size uptime system uptime sleep 300 & background process jobs
+background jobs tar -cvf a.tar dir/ create archive tar -xvf a.tar
+extract archive tar -czvf a.tar.gz dir/ compressed archive tar -xzvf
+a.tar.gz extract compressed archive
+
+Permissions: chmod 755 file owner rwx, group r-x, others r-x chmod 644
+file owner rw-, group r–, others r– chmod +x file add execute permission
+chown user file change owner chgrp group file change group read=4,
+write=2, execute=1
+
+Users/groups/ACL (typically need sudo): sudo adduser student1 sudo
+groupadd students sudo usermod -aG students student1 id student1 groups
+student1 sudo passwd student1 sudo setfacl -m u:student1:r file.txt
+getfacl file.txt sudo setfacl -x u:student1 file.txt chmod g+s directory
+SGID chmod +t directory sticky bit
+
+13) FORMULAS / EXAM REMINDERS
+
+TAT = Completion Time - Arrival Time WT = TAT - Burst Time Average = sum
+of values / number of processes
+
+Page number = Logical address / Page size (integer division) Offset =
+Logical address % Page size Physical address = Frame number * Page
+size + Offset
+
+fork(): negative=failure, zero=child, positive=parent (child PID)
+Thread: pthread_create(), pthread_join() Mutex: init -> lock -> critical
+section -> unlock -> destroy Semaphore: init -> wait -> critical section
+-> post -> destroy
+
+SYLLABUS EXCLUSIONS: PCB (Lab 04), SCAN, Message Passing, Segmentation,
+Round Robin.
+
+NOTES: - Scheduling examples assume all arrival times are zero. -
+Priority example assumes lower number means higher priority. - Each C
+program is standalone; compile them separately. -
+pthread/mutex/semaphore programs need the -pthread flag.
